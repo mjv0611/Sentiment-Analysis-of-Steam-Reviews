@@ -1,0 +1,38 @@
+game,n,pos_rate,lr_accuracy
+Dead by Daylight,1548,0.739,0.852
+Apex Legends,1488,0.663,0.861
+Team Fortress 2,1477,0.937,0.905
+Hearts of Iron IV,1465,0.851,0.924
+ARK Survival Evolved,1487,0.777,0.93
+Terraria,1530,0.958,0.932
+GTA V,1487,0.915,0.933
+Rocket League,1491,0.641,0.935
+Hollow Knight,1493,0.947,0.936
+Baldurs Gate 3,1482,0.955,0.943
+Elden Ring,1503,0.919,0.943
+Among Us,1523,0.906,0.954
+Cyberpunk 2077,1480,0.949,0.956
+Unturned,1478,0.859,0.957
+Cities Skylines,1511,0.776,0.96
+Redfall,1466,0.965,0.961
+Palworld,1491,0.969,0.963
+Stardew Valley,1509,0.991,0.967
+Valheim,1514,0.859,0.967
+The Forest,1518,0.934,0.968
+Dead Cells,1490,0.954,0.97
+Resident Evil 2 2019,1533,0.957,0.972
+Payday 2,1479,0.899,0.974
+Black Myth Wukong,1523,0.875,0.976
+Forza Horizon 5,1497,0.862,0.977
+Dark Souls 3,1570,0.928,0.978
+Halo Infinite,1411,0.814,0.981
+Hades,1461,0.958,0.982
+Wild Hearts,1524,0.86,0.982
+The Witcher 3,1556,0.946,0.983
+Saints Row 2022,1512,0.628,0.984
+Vampire Survivors,1484,0.926,0.99
+Skull and Bones,1453,0.943,0.995
+Dave the Diver,1482,0.901,1.0
+Disco Elysium,1515,0.821,1.0
+Europa Universalis IV,1556,0.899,1.0
+Age of Empires IV,1511,0.827,1.0

@@ -1,0 +1,59 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+
+# Large data files — host on Hugging Face / Kaggle, not GitHub
+data/*.csv
+steam-reviews/
+steam_reviews_dataset(original).csv
+
+# Zip archives
+*.zip
+
+# Trained models — download or regenerate per models/README.md
+models/*.pkl
+models/bert/
+models/bert_best/
+
+# LaTeX build artifacts (keep compiled PDF)
+latex/build/*.aux
+latex/build/*.log
+latex/build/*.out
+latex/build/*.toc
+latex/build/*.blg
+latex/build/*.bbl
+latex/build/*.fls
+latex/build/*.fdb_latexmk
+latex/build/*.synctex.gz
+latex/build/report.synctex.gz
+
+# docs/ — ignore course documents only; web files (index.html, style.css, script.js) are tracked
+docs/*.odt
+docs/*.docx
+docs/*.pdf
+docs/notes.txt
+
+# Working / scratch scripts
+src/rerun.py
+
+# Reference PDFs (copyright)
+*.pdf
+!latex/build/report.pdf
+
+# Poster working files (keep steam_sentiment_poster.pptx)
+cs_poster_template.pptx
+poster template 2.png
+poster_updated.pptx
+build_poster.py
+poster_talking_points.md
+
+# Tooling / OS / IDE
+.claude/
+.idea/
+.DS_Store
+Thumbs.db
+.~lock.*

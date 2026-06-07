@@ -1,0 +1,208 @@
+% CS 759/859 NLP Final Project
+
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\title{Sentiment Classification of Steam Game Reviews:\\
+       Classical Models vs. Fine-Tuned BERT}
+
+\author{
+  Michael Vinciguerra \\
+  University of New Hampshire \\
+  \texttt{mjv1044@unh.edu}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\begin{itemize}
+  \item Task: binary sentiment classification on Steam reviews
+  \item Dataset: self scraped 555K reviews across 37 games via Steam API
+  \item Key challenges: class imbalance (87.9\% positive), extreme length variability (median 9 words)
+  \item Classical best: SVM macro F1 0.9385
+  \item BERT macro F1 0.9909 vs. SVM 0.9385; biggest gain on minority class (0.9839 vs. 0.8927)
+\end{itemize}
+\end{abstract}
+
+\section{Introduction}
+\begin{itemize}
+  \item Why sentiment analysis on game reviews matters (commercial value, NLP testbed)
+  \item Why Steam is interesting: huge scale, public API, informal register, gaming humor and irony
+  \item How Steam reviews differ from IMDB: very short, positivity-biased, specific language
+  \item RQ1: classical vs. BERT - does the gap hold in this domain?
+  \item RQ2: class imbalance (87.9\% positive) - how does it affect Not Recommended performance?
+  \item RQ3: extreme length variability (median 9 words, tail to 2000) - who suffers more?
+  \item Contributions: (1) large-scale genre-diverse dataset with mixed-reception games, (2) systematic classical vs. BERT comparison, (3) per-game accuracy analysis
+\end{itemize}
+
+\section{Dataset}
+
+\subsection{Collection}
+\begin{itemize}
+  \item Dataset was self-scraped using the Steam public appreviews API - no authentication required, cursor-based pagination
+  \item Filtered to English only
+  \item 37 games across AAA, indie, strategy, horror genres
+  \item Deliberately included mixed-reception titles (Redfall, Skull and Bones, Saints Row 2022) to reduce positivity bias
+\end{itemize}
+
+\subsection{Labels and Statistics}
+\begin{itemize}
+  \item Label: \texttt{voted\_up} boolean (True = Recommended, False = Not Recommended)
+  \item 555,498 reviews after dropping nulls and empty texts
+  \item Class split: 87.9\% Recommended, 12.1\% Not Recommended
+  \item Length: median 9 words, $\sim$200K reviews under 5 words, max 1,995 words
+\end{itemize}
+
+\subsection{Preprocessing and Splits}
+\begin{itemize}
+  \item Dropped null and empty review texts
+  \item No manual lowercasing/stemming - left to each model's vectorizer for consistency
+  \item Stratified 80/10/10 split preserving class distribution
+  \item Sizes: 443,983 train / 55,498 dev / 55,498 test
+  \item All results reported on the held-out test set
+\end{itemize}
+
+\section{Methods}
+
+\subsection{TF-IDF Feature Extraction}
+\begin{itemize}
+  \item scikit-learn \texttt{TfidfVectorizer}, 50,000 features, unigrams + bigrams
+  \item \texttt{sublinear\_tf=True} (log scaling), \texttt{min\_df=5}
+  \item Fit on train only, applied to dev/test
+\end{itemize}
+
+\subsection{Naive Bayes}
+\begin{itemize}
+  \item Multinomial Naive Bayes, Laplace smoothing $\alpha=1.0$
+  \item Fast, interpretable baseline
+\end{itemize}
+
+\subsection{Logistic Regression}
+\begin{itemize}
+  \item L2 regularization, $C=1.0$, lbfgs solver, \texttt{max\_iter=1000}
+  \item \texttt{class\_weight='balanced'} to handle imbalance
+\end{itemize}
+
+\subsection{SVM}
+\begin{itemize}
+  \item LinearSVC, $C=1.0$, \texttt{class\_weight='balanced'}
+  \item Linear kernel well-suited to high-dimensional sparse TF-IDF
+\end{itemize}
+
+\subsection{BERT}
+\begin{itemize}
+  \item \texttt{bert-base-uncased} (HuggingFace), \texttt{max\_length=256}
+  \item AdamW optimizer: lr=2e-5, warmup\_ratio=0.1, weight\_decay=0.01
+  \item 3 epochs, batch size 16, fp16 mixed precision on RTX 4080 Super
+  \item Weighted cross-entropy: class weights [4.12 Not Rec, 0.57 Rec] inversely proportional to frequency
+  \item Best checkpoint selected by macro F1 on dev set
+\end{itemize}
+
+\section{Results}
+\begin{itemize}
+  \item SVM best classical model: macro F1 0.9385 vs. LR 0.9123
+  \item All models struggle more with the minority class (Not Recommended F1 always lower)
+  \item BERT macro F1 0.9909 vs. SVM 0.9385 (+5.2 points)
+  \item Biggest gain on minority class: Not Rec F1 0.9839 vs. SVM 0.8927 (+9.1 points)
+  \item BERT accuracy 0.9961 vs. SVM 0.9724
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{Acc.} & \textbf{Mac.\,F1}
+               & \textbf{F1\textsubscript{0}} & \textbf{F1\textsubscript{1}} \\
+\midrule
+Naive Bayes         & 0.9548 & 0.8784 & 0.7819 & 0.9748 \\
+Logistic Regression & 0.9592 & 0.9123 & 0.8481 & 0.9765 \\
+SVM                 & 0.9724 & 0.9385 & 0.8927 & 0.9842 \\
+BERT                & 0.9961 & 0.9909 & 0.9839 & 0.9978 \\
+\bottomrule
+\end{tabular}
+\caption{Test-set results. F1\textsubscript{0} = Not Recommended;
+         F1\textsubscript{1} = Recommended.}
+\label{tab:results}
+\end{table}
+
+\section{Discussion}
+
+\paragraph{SVM vs. Logistic Regression.}
+\begin{itemize}
+  \item 2.6 macro F1 gap despite identical features
+  \item SVM margin optimization more robust on high-dimensional sparse inputs
+  \item Matches pattern from \citet{pang-etal-2002-thumbs}
+\end{itemize}
+
+\paragraph{Per-game accuracy variance.}
+\begin{itemize}
+  \item LR accuracy ranges from 0.852 (Dead by Daylight) to 1.000 (Dave the Diver, Disco Elysium, EU4, AoE4)
+  \item Perfect-accuracy games likely have near-unanimous label distributions
+  \item Dead by Daylight has more contested reviews - harder to classify
+  \item Motivates using macro F1 over accuracy as the primary metric
+\end{itemize}
+
+\paragraph{Short reviews.}
+\begin{itemize}
+  \item $\sim$200K reviews under 5 words - minimal lexical signal
+  \item TF-IDF: single-word reviews have almost no context to work with
+  \item BERT: trivially within 256 tokens but attention has little to attend to
+  \item Likely a large source of misclassifications across all models
+\end{itemize}
+
+\paragraph{Sarcasm and label noise.}
+\begin{itemize}
+  \item Steam culture of ironic reviews (e.g., voted\_up=True but text is clearly negative)
+  \item \texttt{voted\_up} is set by the reviewer, not inferred from text
+  \item Sets an effective performance ceiling no model can overcome
+\end{itemize}
+
+\paragraph{BERT truncation at 256 tokens.}
+\begin{itemize}
+  \item Truncation cuts the end of longer reviews
+  \item Reviews that start positive but end negatively (or vice versa) may be misclassified
+  \item Impact expected to be small given the short median length
+  \item Fix: hierarchical or sliding-window BERT
+\end{itemize}
+
+\section{Related Work}
+\begin{itemize}
+  \item \citet{pang-etal-2002-thumbs}: SVM on bag-of-words strong baseline for binary sentiment
+  \item \citet{maas-etal-2011-learning}: IMDB benchmark; lexical models struggle with nuanced reviews
+  \item \citet{peters-etal-2018-deep}: ELMo showed contextualized embeddings transfer to classification
+  \item \citet{devlin-etal-2019-bert}: BERT dominated sentence-level sentiment tasks
+  \item Steam-specific NLP literature is sparse; no large-scale classical vs. transformer comparison exists
+\end{itemize}
+
+\section{Conclusion}
+\begin{itemize}
+  \item Task: binary sentiment classification on 555K Steam reviews across 37 games
+  \item SVM is a strong classical baseline, hard to beat without pretraining
+  \item BERT macro F1 0.9909 substantially outperforms SVM 0.9385 (+5.2 points)
+  \item Gap most pronounced on the minority class: Not Rec F1 0.9839 vs. 0.8927
+  \item BERT is worth the compute cost when minority-class recall matters
+  \item Future work: handle short reviews separately, or add sarcasm detection as a preprocessing step
+\end{itemize}
+
+\section*{Limitations}
+\begin{itemize}
+  \item BERT truncation at 256 tokens may cut off longer reviews
+  \item Sarcasm and ironic reviews introduce unresolvable label noise
+  \item Only 37 games - may not generalize across all Steam genres
+  \item English-only; multilingual sentiment not addressed
+  \item \texttt{voted\_up} reflects reviewer intent, not necessarily review text sentiment
+\end{itemize}
+
+\bibliography{report}
+
+\end{document}

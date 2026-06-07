@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steam Review Sentiment Analysis</title>
+  <meta name="description" content="Comparing Classical ML vs. BERT on 555,000 Steam game reviews — NLP research by Michael Vinciguerra, UNH Spring 2026." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <span class="nav-brand">Steam Sentiment</span>
+  <ul class="nav-links">
+    <li><a href="#results">Results</a></li>
+    <li><a href="#visualizations">Visualizations</a></li>
+    <li><a href="#dataset">Dataset</a></li>
+    <li><a href="#pipeline">Pipeline</a></li>
+    <li><a href="#usage">Usage</a></li>
+    <li><a href="#citation">Citation</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-tag">NLP Research &nbsp;·&nbsp; UNH CS 759/859 &nbsp;·&nbsp; Spring 2026</div>
+  <h1>Sentiment Analysis of<br><span>Steam Game Reviews</span></h1>
+  <p class="hero-sub">
+    Comparing Classical ML (Naive Bayes, Logistic Regression, SVM) against fine-tuned BERT
+    on 555,498 reviews across 37 games — with a focus on handling 87.9% class imbalance.
+  </p>
+  <div class="btn-row">
+    <a class="btn btn-primary" href="../latex/build/report.pdf" target="_blank">
+      📄 View Paper
+    </a>
+    <a class="btn btn-outline" href="https://github.com/mjv0611/Sentiment-Analysis-of-Steam-Reviews" target="_blank">
+      ⌥ GitHub Repo
+    </a>
+  </div>
+  <div class="badge-row">
+    <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white" alt="Python" />
+    <img src="https://img.shields.io/badge/License-MIT-green?style=flat" alt="MIT License" />
+    <img src="https://img.shields.io/badge/PyTorch-2.0+-EE4C2C?style=flat&logo=pytorch&logoColor=white" alt="PyTorch" />
+    <img src="https://img.shields.io/badge/HuggingFace-BERT-FFD21E?style=flat&logo=huggingface&logoColor=black" alt="HuggingFace" />
+    <img src="https://img.shields.io/badge/Reviews-555K-66c0f4?style=flat" alt="555K reviews" />
+  </div>
+</div>
+
+<!-- ── RESULTS ── -->
+<section id="results">
+  <h2>Model Results</h2>
+  <p class="section-sub">
+    Test set: 55,498 held-out reviews. <strong>Macro F1 is the primary metric</strong> — with 87.9% class imbalance,
+    accuracy alone is misleading (always predicting <em>Recommended</em> scores 87.9% with zero minority-class recall).
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Accuracy</th>
+          <th>Macro F1</th>
+          <th>Not-Rec F1</th>
+          <th>Rec F1</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Naive Bayes</td>
+          <td>95.48%</td>
+          <td>0.8784</td>
+          <td>0.7819</td>
+          <td>0.9748</td>
+        </tr>
+        <tr>
+          <td>Logistic Regression</td>
+          <td>95.92%</td>
+          <td>0.9123</td>
+          <td>0.8481</td>
+          <td>0.9765</td>
+        </tr>
+        <tr>
+          <td>SVM (LinearSVC)</td>
+          <td>97.24%</td>
+          <td>0.9385</td>
+          <td>0.8927</td>
+          <td>0.9842</td>
+        </tr>
+        <tr class="bert-row">
+          <td>BERT (fine-tuned)</td>
+          <td>99.61%</td>
+          <td>0.9909</td>
+          <td>0.9839</td>
+          <td>0.9978</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <span class="callout-icon">💡</span>
+    <span>
+      <strong>Key finding:</strong> BERT improves minority-class (Not Recommended) F1 by <strong>+9.1 points</strong> over SVM
+      (0.8927 → 0.9839), driven by contextual embeddings capturing negation and sentiment nuance that bag-of-words misses.
+      SVM still outperforms Logistic Regression by +2.6 macro F1 on identical TF-IDF features — margin optimization is more
+      robust on high-dimensional sparse inputs.
+    </span>
+  </div>
+</section>
+
+<!-- ── VISUALIZATIONS ── -->
+<section id="visualizations">
+  <h2>Visualizations</h2>
+  <p class="section-sub">Click any image to expand.</p>
+
+  <div class="gallery">
+    <div class="gallery-item">
+      <img src="../results/confusion_matrices.png" alt="Confusion matrices for all four models" loading="lazy" />
+      <div class="gallery-caption">Confusion matrices — all four models on the test set</div>
+    </div>
+    <div class="gallery-item">
+      <img src="../results/class_dist.png" alt="Class distribution chart" loading="lazy" />
+      <div class="gallery-caption">Class imbalance: 87.9% Recommended / 12.1% Not Recommended</div>
+    </div>
+    <div class="gallery-item">
+      <img src="../results/length_dist.png" alt="Review length distribution" loading="lazy" />
+      <div class="gallery-caption">Review length distribution — median 9 words, max 1,995</div>
+    </div>
+    <div class="gallery-item">
+      <img src="../results/per_game_pos_rate.png" alt="Positive rate per game" loading="lazy" />
+      <div class="gallery-caption">Positivity rate across all 37 games</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DATASET ── -->
+<div class="full-width-section">
+  <div class="inner" id="dataset">
+    <h2>Dataset</h2>
+    <p class="section-sub">
+      Self-scraped from the Steam public review API. No authentication required — cursor-based pagination,
+      100 reviews per request, ~3–4 hours runtime across 37 titles.
+    </p>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <span class="num">555,498</span>
+        <span class="label">Total Reviews</span>
+      </div>
+      <div class="stat-card">
+        <span class="num">37</span>
+        <span class="label">Steam Games</span>
+      </div>
+      <div class="stat-card">
+        <span class="num">87.9%</span>
+        <span class="label">Positive Rate</span>
+      </div>
+      <div class="stat-card">
+        <span class="num">9</span>
+        <span class="label">Median Review Length (words)</span>
+      </div>
+      <div class="stat-card">
+        <span class="num">80/10/10</span>
+        <span class="label">Train / Dev / Test Split</span>
+      </div>
+    </div>
+
+    <p style="color:var(--text-dim); font-size:0.92rem; margin-bottom:1rem;">
+      Mixed-reception titles were deliberately included to reduce positivity bias. Game selection spans AAA, indie,
+      strategy, horror, and intentionally controversial releases.
+    </p>
+
+    <div class="game-tags">
+      <span class="game-tag">Elden Ring</span>
+      <span class="game-tag">Cyberpunk 2077</span>
+      <span class="game-tag">The Witcher 3</span>
+      <span class="game-tag">Stardew Valley</span>
+      <span class="game-tag">Hades</span>
+      <span class="game-tag">Hollow Knight</span>
+      <span class="game-tag">Dead by Daylight</span>
+      <span class="game-tag">Terraria</span>
+      <span class="game-tag">Among Us</span>
+      <span class="game-tag mixed">Redfall ⚠</span>
+      <span class="game-tag mixed">Saints Row (2022) ⚠</span>
+      <span class="game-tag mixed">Skull and Bones ⚠</span>
+    </div>
+    <p style="color:var(--text-dim); font-size:0.78rem; margin-top:0.6rem;">
+      ⚠ Mixed-reception titles included to reduce dataset positivity bias.
+    </p>
+  </div>
+</div>
+
+<!-- ── PIPELINE ── -->
+<section id="pipeline">
+  <h2>How It Works</h2>
+  <p class="section-sub">End-to-end pipeline from raw API data to evaluation.</p>
+
+  <div class="pipeline">
+    <div class="pipe-step">
+      <div class="step-icon">🕷️</div>
+      <div class="step-title">Scrape</div>
+      <div class="step-desc">Steam public review API, cursor pagination, 37 games</div>
+      <a href="https://github.com/mjv0611/Sentiment-Analysis-of-Steam-Reviews/blob/main/src/scrape_steam_reviews.py" target="_blank">scrape_steam_reviews.py</a>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step">
+      <div class="step-icon">🧹</div>
+      <div class="step-title">Clean &amp; Split</div>
+      <div class="step-desc">Filter, EDA, stratified 80/10/10 split</div>
+      <a href="https://github.com/mjv0611/Sentiment-Analysis-of-Steam-Reviews/blob/main/src/clean_data.py" target="_blank">clean_data.py</a>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step">
+      <div class="step-icon">🤖</div>
+      <div class="step-title">Train</div>
+      <div class="step-desc">TF-IDF + NB / LR / SVM, then BERT fine-tune (fp16)</div>
+      <a href="https://github.com/mjv0611/Sentiment-Analysis-of-Steam-Reviews/blob/main/src/train.py" target="_blank">train.py</a>
+    </div>
+    <span class="pipe-arrow">→</span>
+    <div class="pipe-step">
+      <div class="step-icon">📊</div>
+      <div class="step-title">Evaluate</div>
+      <div class="step-desc">Macro F1, confusion matrices, per-game breakdown</div>
+      <a href="https://github.com/mjv0611/Sentiment-Analysis-of-Steam-Reviews/blob/main/src/train.py" target="_blank">train.py</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── USAGE ── -->
+<section id="usage">
+  <h2>Try It</h2>
+  <p class="section-sub">Run inference on any Steam review text with a single command.</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span>bash — quick setup</span>
+      <button class="copy-btn" data-target="#code-setup">Copy</button>
+    </div>
+    <pre id="code-setup"><span class="cm"># Clone and install</span>
+git clone https://github.com/mjv0611/Sentiment-Analysis-of-Steam-Reviews
+cd Sentiment-Analysis-of-Steam-Reviews
+python -m venv venv && venv\Scripts\activate  <span class="cm"># Windows</span>
+pip install -r requirements.txt</pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span>bash — SVM inference (fast, CPU)</span>
+      <button class="copy-btn" data-target="#code-svm">Copy</button>
+    </div>
+    <pre id="code-svm">python src/inference.py <span class="flag">--model</span> svm <span class="str">"This game is absolutely incredible, 200 hours in and still loving it"</span>
+<span class="cm"># → Recommended (confidence: 0.97)</span></pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span>bash — BERT inference (most accurate, GPU optional)</span>
+      <button class="copy-btn" data-target="#code-bert">Copy</button>
+    </div>
+    <pre id="code-bert">python src/inference.py <span class="flag">--model</span> bert <span class="str">"Do NOT buy. Constant crashes, zero post-launch support, devs abandoned it."</span>
+<span class="cm"># → Not Recommended (confidence: 0.99)</span></pre>
+  </div>
+
+  <p style="color:var(--text-dim); font-size:0.85rem; margin-top:1rem;">
+    Pre-trained model weights are available on Hugging Face Hub. See
+    <a href="https://github.com/mjv0611/Sentiment-Analysis-of-Steam-Reviews/blob/main/models/README.md">models/README.md</a>
+    for download instructions.
+  </p>
+</section>
+
+<!-- ── CITATION ── -->
+<section id="citation">
+  <h2>Citation</h2>
+  <p class="section-sub">If you use this dataset, models, or code in your research, please cite:</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span>BibTeX</span>
+      <button class="copy-btn" data-target="#code-bib">Copy</button>
+    </div>
+    <pre id="code-bib">@misc{vinciguerra2026steam,
+  author    = {Vinciguerra, Michael},
+  title     = {Sentiment Classification of Steam Game Reviews},
+  year      = {2026},
+  note      = {UNH CS 759/859 — Natural Language Processing, Spring 2026},
+  url       = {https://github.com/mjv0611/Sentiment-Analysis-of-Steam-Reviews}
+}</pre>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <p>Michael Vinciguerra &nbsp;·&nbsp; University of New Hampshire &nbsp;·&nbsp; CS 759/859 NLP &nbsp;·&nbsp; Spring 2026</p>
+  <div class="footer-links">
+    <a href="https://github.com/mjv0611/Sentiment-Analysis-of-Steam-Reviews" target="_blank">GitHub</a>
+    <a href="../latex/build/report.pdf" target="_blank">Paper (PDF)</a>
+    <a href="../LICENSE" target="_blank">MIT License</a>
+    <a href="../CITATION.cff" target="_blank">CITATION.cff</a>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

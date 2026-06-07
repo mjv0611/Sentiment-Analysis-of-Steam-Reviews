@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this dataset, code, or findings, please cite as below."
+authors:
+  - family-names: Vinciguerra
+    given-names: Michael
+    affiliation: University of New Hampshire
+title: "Sentiment Classification of Steam Game Reviews: Classical Models vs. Fine-Tuned BERT"
+date-released: 2026-05-27
+version: "1.0.0"
+url: "https://github.com/mjv0611/sentiment-analysis-steam-reviews"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Vinciguerra
+      given-names: Michael
+      affiliation: University of New Hampshire
+  title: "Sentiment Classification of Steam Game Reviews: Classical Models vs. Fine-Tuned BERT"
+  year: 2026
+  notes: "CS 759/859 Natural Language Processing, Spring 2026, University of New Hampshire"

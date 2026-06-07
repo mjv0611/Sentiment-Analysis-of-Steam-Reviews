@@ -1,0 +1,42 @@
+ERROR ANALYSIS — Logistic Regression on test set
+============================================================
+False negatives (actual=Not Rec, predicted=Rec): 422
+False positives (actual=Rec, predicted=Not Rec): 1,840
+
+--- Accuracy by review length ---
+  <=   5 words  n=22,268  accuracy=0.949
+  <=  10 words  n=29,885  accuracy=0.949
+  <=  20 words  n=38,297  accuracy=0.952
+  <=  50 words  n=46,807  accuracy=0.956
+  <= 100 words  n=51,130  accuracy=0.958
+
+--- Sample false negatives (missed Not Recommended) ---
+  [Valheim] [2 words]
+  Absolute ♥♥♥♥♥♥♥
+
+  [Terraria] [1 words]
+  No
+
+  [Terraria] [2 words]
+  no good
+
+  [Rocket League] [1 words]
+  zbalh
+
+  [ARK Survival Evolved] [1 words]
+  .
+
+  [Apex Legends] [1 words]
+  no.
+
+  [Forza Horizon 5] [2 words]
+  مؤخرًا 🐢
+
+  [Stardew Valley] [11 words]
+  if you like rpg . this game is not for you
+
+  [Among Us] [1 words]
+  ♥♥♥♥♥
+
+  [Apex Legends] [14 words]
+  just because i play it from time to time doesn't mean i like it
